@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aviabilet Monitorinq Paneli</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      color: #1a1a2e;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Stat Cards ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #9ca3af;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1;
+    }
+
+    .stat-value.green { color: #059669; }
+    .stat-value.blue  { color: #2563eb; }
+    .stat-value.small { font-size: 16px; padding-top: 5px; }
+
+    /* ── Table Card ── */
+    .table-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      overflow: hidden;
+    }
+
+    .table-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #f3f4f6;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .refresh-info {
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #f9fafb;
+      padding: 11px 18px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    tbody td {
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #374151;
+      border-bottom: 1px solid #f9fafb;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #f9fafb;
+    }
+
+    .flight-num {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: #111827;
+      background: #f3f4f6;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .airline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .iata {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .route-arrow {
+      color: #d1d5db;
+      font-size: 13px;
+    }
+
+    .price {
+      font-weight: 700;
+      font-size: 15px;
+      color: #059669;
+    }
+
+    .cheap-tag {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .time-text {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .empty-state i {
+      font-size: 40px;
+      color: #d1d5db;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .empty-state p {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .api-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .api-btn:hover {
+      background: #dbeafe;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      thead th:nth-child(5),
+      tbody td:nth-child(5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">
+        <i class="bi bi-airplane"></i>
+      </div>
+      <div>
+        <div class="header-title">Aviabilet Monitorinq Paneli</div>
+        <div class="header-sub">Celery Scraper tərəfindən avtomatik yenilənir</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      Canlı
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label"><i class="bi bi-bar-chart"></i> Ümumi uçuş</div>
+      <div class="stat-value">{{ flights|length|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="bi bi-tag"></i> Min qiymət</div>
+      <div class="stat-value green">89 AZN</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="bi bi-buildings"></i> Aviaşirkət</div>
+      <div class="stat-value blue">6</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="bi bi-clock"></i> Son yenilənmə</div>
+      <div class="stat-value small">Az önce</div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <div class="table-card-title">
+        <i class="bi bi-table"></i>
+        Uçuş Siyahısı
+      </div>
+      <div class="refresh-info">
+        <i class="bi bi-arrow-clockwise"></i>
+        Hər 5 dəqiqədən bir yenilənir
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Uçuş №</th>
+          <th>Aviaşirkət</th>
+          <th>Marşrut</th>
+          <th>Qiymət</th>
+          <th>Son Yenilənmə</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in flights %}
+        <tr>
+          <td><span class="flight-num">{{ flight.flight_number }}</span></td>
+          <td>
+            <span class="airline-badge">
+              <i class="bi bi-airplane-fill" style="font-size:11px;"></i>
+              {{ flight.airline }}
+            </span>
+          </td>
+          <td>
+            <div class="route">
+              <span class="iata">{{ flight.from_airport.code }}</span>
+              <i class="bi bi-arrow-right route-arrow"></i>
+              <span class="iata">{{ flight.to_airport.code }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="price">{{ flight.current_price }} AZN</span>
+          </td>
+          <td>
+            <span class="time-text">{{ flight.updated_at|date:"Y-m-d H:i:s" }}</span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="bi bi-airplane"></i>
+              <p>Bazada hələ uçuş məlumatı yoxdur.<br>Botun işləməsini gözləyin...</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-note">
+        <i class="bi bi-database"></i>
+        Məlumatlar real vaxtda verilənlər bazasından gəlir
+      </div>
+      <a href="/api/" class="api-btn" target="_blank">
+        <i class="bi bi-box-arrow-up-right"></i>
+        Browsable API
+      </a>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
